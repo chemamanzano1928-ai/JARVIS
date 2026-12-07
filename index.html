@@ -1,0 +1,102 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Asistente personal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#e8f4ff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:600px;margin:auto}
+header{text-align:center;padding:25px}
+h1{color:#38cfff;font-size:42px;letter-spacing:8px}
+.status{color:#42e6b0}
+.panel{background:#101f33;border:1px solid #24516d;border-radius:16px;padding:18px;margin:15px 0}
+button,input{padding:13px;border-radius:10px;border:1px solid #287a9c;background:#142b42;color:white;font-size:15px}
+button{cursor:pointer;margin:4px}
+button:hover{background:#176080}
+.primary{background:#087da6}
+input{width:100%;margin:10px 0}
+#chat{height:240px;overflow-y:auto}
+.message{padding:10px;margin:8px 0;border-radius:9px;background:#1a3450}
+.user{border-left:3px solid #38cfff}
+.jarvis{border-left:3px solid #42e6b0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>JARVIS</h1>
+<p>ASISTENTE PERSONAL INTELIGENTE</p>
+<p class="status" id="status">● SISTEMA INICIADO</p>
+</header>
+<section class="panel">
+<h3>Panel de control</h3>
+<button class="primary" onclick="cambiarModo()">Modo: <span id="modo">Normal</span></button>
+<button onclick="hablar()">🔊 Probar voz</button>
+<button onclick="escuchar()">🎙 Hablar</button>
+</section>
+<section class="panel">
+<h3>Conversación</h3>
+<div id="chat"><div class="message jarvis">JARVIS: Buenos días. Estoy listo para ayudarte.</div></div>
+<input id="mensaje" placeholder="Escribe una orden...">
+<button class="primary" onclick="enviar()">Enviar</button>
+</section>
+<section class="panel">
+<h3>Herramientas</h3>
+<button onclick="hora()">🕒 Hora</button>
+<button onclick="fecha()">📅 Fecha</button>
+<button onclick="buscar()">🌐 Buscar en internet</button>
+</section>
+<footer style="text-align:center;color:#789">
+<p>JARVIS 1.0 | Proyecto personal</p>
+<p>Desarrollado por su creador</p>
+</footer>
+</main>
+<script>
+let modo="Normal";
+function agregar(texto,tipo){
+ const chat=document.getElementById("chat");
+ const div=document.createElement("div");
+ div.className="message "+tipo;
+ div.textContent=(tipo==="user"?"TÚ: ":"JARVIS: ")+texto;
+ chat.appendChild(div);chat.scrollTop=chat.scrollHeight;
+}
+function responder(texto){
+ agregar(texto,"jarvis");
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const voz=new SpeechSynthesisUtterance(texto);voz.lang="es-MX";speechSynthesis.speak(voz);
+ }
+}
+function enviar(){
+ const campo=document.getElementById("mensaje");const texto=campo.value.trim();
+ if(!texto)return;agregar(texto,"user");campo.value="";procesar(texto.toLowerCase());
+}
+function procesar(t){
+ if(t.includes("hola"))responder("Hola. Soy JARVIS. ¿En qué puedo ayudarte?");
+ else if(t.includes("hora"))hora();
+ else if(t.includes("fecha"))fecha();
+ else if(t.includes("buscar")){responder("Abriendo el buscador de internet.");window.open("https://www.google.com","_blank");}
+ else if(t.includes("empresario")){modo="Empresario";actualizarModo();responder("Modo empresario activado.");}
+ else responder("He recibido tu orden. Mi inteligencia artificial todavía está pendiente de conexión.");
+}
+function cambiarModo(){modo=modo==="Normal"?"Empresario":"Normal";actualizarModo();responder("Modo "+modo+" activado.");}
+function actualizarModo(){document.getElementById("modo").textContent=modo;}
+function hora(){responder("La hora actual es "+new Date().toLocaleTimeString("es-MX"));}
+function fecha(){responder("Hoy es "+new Date().toLocaleDateString("es-MX"));}
+function hablar(){responder("Prueba de voz. JARVIS está funcionando.");}
+function escuchar(){
+ const Reconocimiento=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Reconocimiento){responder("Tu navegador no permite reconocimiento de voz. Prueba con Chrome.");return;}
+ const reconocimiento=new Reconocimiento();reconocimiento.lang="es-MX";
+ reconocimiento.onstart=()=>document.getElementById("status").textContent="● ESCUCHANDO";
+ reconocimiento.onresult=(e)=>{document.getElementById("mensaje").value=e.results[0][0].transcript;enviar();};
+ reconocimiento.onerror=()=>document.getElementById("status").textContent="● ERROR DE MICRÓFONO";
+ reconocimiento.onend=()=>document.getElementById("status").textContent="● SISTEMA INICIADO";
+ reconocimiento.start();
+}
+function buscar(){window.open("https://www.google.com","_blank");}
+</script>
+</body>
+</html>
